@@ -1,0 +1,395 @@
+---
+title: "Evolución de la Estructura Patrimonial del Sistema Financiero Argentino"
+author: "Gustavo Stefanon"
+format:
+  html:
+    embed-resources: true
+editor: visual
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+source("trabajo_final_AID.R")
+```
+
+# Introducción
+
+El presente trabajo analiza la evolución de la estructura patrimonial del sistema financiero argentino a partir de la información agregada publicada por el Banco Central de la República Argentina (BCRA). El análisis comprende los cierres de diciembre de 2023, diciembre de 2024 y diciembre de 2025, considerando los principales componentes del activo, el pasivo y el patrimonio neto.
+
+El objetivo es evaluar los cambios producidos en la composición patrimonial y en la actividad de intermediación financiera. Para permitir la comparación entre períodos, los importes correspondientes a 2023 y 2024 se reexpresan en moneda de diciembre de 2025 mediante el Índice de Precios al Consumidor (IPC) publicado por el INDEC. También se analizan la evolución real de los principales rubros, la cobertura de previsiones sobre préstamos y la estructura de financiamiento del sistema.
+
+# Fuentes de información
+
+La información patrimonial proviene de la Serie de datos del Informe sobre Bancos publicada por el Banco Central de la República Argentina (BCRA). Se utilizaron los datos agregados del total del sistema financiero correspondientes a diciembre de 2023, diciembre de 2024 y diciembre de 2025, expresados originalmente en millones de pesos corrientes.
+
+Para la reexpresión de los importes se utilizó el Índice de Precios al Consumidor con cobertura nacional publicado por el Instituto Nacional de Estadística y Censos (INDEC), tomando el nivel general correspondiente a diciembre de cada año.
+
+El análisis se limita al estado de situación financiera y no comprende la evolución del estado de resultados ni los indicadores de rentabilidad del sistema.
+
+# Metodología
+
+Para hacer comparables los importes de los tres períodos, los valores de diciembre de 2023 y diciembre de 2024 fueron reexpresados en moneda de diciembre de 2025. El coeficiente aplicado a cada período se calculó mediante la siguiente relación:
+
+$$\text{Coeficiente de reexpresión}_t =
+\frac{\text{IPC diciembre 2025}}{\text{IPC del período }t}$$
+
+Posteriormente, cada importe nominal fue multiplicado por el coeficiente correspondiente:
+
+$$\text{Importe reexpresado}_t =
+\text{Importe nominal}_t \times
+\text{Coeficiente de reexpresión}_t$$
+
+El activo se agrupó en disponibilidades, títulos públicos, títulos privados, préstamos, previsiones por préstamos y otros activos. Las previsiones se mantienen como un rubro separado y con signo negativo, de acuerdo con su naturaleza contable regularizadora del activo.
+
+El pasivo se clasificó en depósitos, otras obligaciones por intermediación financiera, obligaciones subordinadas y otros pasivos. El patrimonio neto se presenta por su importe total debido a que la fuente utilizada no proporciona su apertura en componentes.
+
+Las variaciones reales se calcularon de manera interanual, comparando diciembre de 2024 con diciembre de 2023 y diciembre de 2025 con diciembre de 2024, una vez reexpresados todos los importes en moneda homogénea.
+
+# Evolución de la estructura patrimonial
+
+```{r}
+#| label: gráfico-estructura-patrimonial
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5.5
+#| warning: false
+#| message: false
+
+ggplot(
+  grafico_patrimonial,
+  aes(x = fecha, y = importe_dic2025, fill = concepto)
+) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(
+    labels = scales::label_number(
+      big.mark = ".",
+      decimal.mark = ","
+    )
+  ) +
+  labs(
+    title = "Evolución de la estructura patrimonial",
+    subtitle = "Importes expresados en moneda de diciembre de 2025",
+    x = NULL,
+    y = "Millones de pesos",
+    fill = NULL,
+    caption = "Fuente: elaboración propia sobre datos del BCRA e INDEC"
+  ) +
+  theme_minimal()
+```
+
+En moneda homogénea de diciembre de 2025, el activo total registró una leve disminución del 1,24 % durante 2024 y una recuperación del 9,96 % en 2025. El pasivo mostró una evolución similar, aunque más pronunciada: se redujo un 3,13 % en 2024 y aumentó un 13,60 % en 2025.
+
+El patrimonio neto, en cambio, creció un 5,12 % en 2024 y disminuyó un 1,42 % en 2025. En consecuencia, durante 2025 el crecimiento real del activo estuvo financiado principalmente por el aumento del pasivo, mientras que la participación relativa del patrimonio neto se redujo. Esta evolución se examina con mayor detalle en las secciones siguientes.
+
+# Análisis del activo
+
+## Composición del activo
+
+```{r}
+#| label: grafico-composicion-activo
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5.5
+#| warning: false
+#| message: false
+
+ggplot(
+  composicion_activo,
+  aes(x = rubro, y = participacion_pct, fill = fecha)
+) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_number(
+      suffix = " %",
+      decimal.mark = ","
+    )
+  ) +
+  labs(
+    title = "Composición del activo",
+    subtitle = "Participación de cada rubro sobre el activo total",
+    x = NULL,
+    y = "Participación porcentual",
+    fill = "Período",
+    caption = "Fuente: elaboración propia sobre datos del BCRA e INDEC"
+  ) +
+  theme_minimal()
+```
+
+La composición del activo presentó una transformación significativa durante el período analizado. La participación de los préstamos aumentó del 23,3 % en diciembre de 2023 al 36,4 % en 2024 y al 45,6 % en 2025, convirtiéndose en el principal componente del activo. Este comportamiento evidencia una mayor orientación del sistema financiero hacia la intermediación crediticia.
+
+En sentido contrario, el rubro Otros activos redujo su participación del 36,3 % en 2023 al 15,3 % en 2024 y al 12,2 % en 2025. Los títulos públicos aumentaron inicialmente del 23,5 % al 30,3 %, pero descendieron al 25,8 % en 2025. Las disponibilidades se mantuvieron relativamente estables, alrededor del 17 % del activo, mientras que los títulos privados conservaron una participación cercana al 1 %.
+
+Las previsiones por préstamos se presentan con signo negativo por tratarse de una cuenta regularizadora del activo. Su incidencia pasó del 1,22 % en 2023 al 0,94 % en 2024 y al 2,33 % en 2025. La relación entre estas previsiones y los préstamos se analiza específicamente en la sección correspondiente.
+
+## Evolución real de sus componentes
+
+```{r}
+#| label: grafico-evolucion-real-activo
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5.5
+#| warning: false
+#| message: false
+
+ggplot(
+  evolucion_rubros %>%
+  filter(!is.na(variacion_real_pct)),
+  aes(x = rubro, y = variacion_real_pct, fill = fecha)
+) +
+  geom_col(position = "dodge") +
+  geom_hline(yintercept = 0, color = "black") +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_number(
+      suffix = " %",
+      decimal.mark = ","
+    )
+  ) +
+  scale_fill_discrete(
+  labels = c(
+    dic_2024 = "2024 vs 2023",
+    dic_2025 = "2025 vs 2024"
+  )
+) +
+  labs(
+    title = "Evolución real de los componentes del activo",
+    subtitle = "Variaciones interanuales en moneda de diciembre de 2025",
+    x = NULL,
+    y = "Variación real",
+    fill = "Período",
+    caption = "Fuente: elaboración propia sobre datos del BCRA e INDEC"
+  ) +
+  theme_minimal()
+```
+
+La evolución real de los componentes confirma el cambio observado en la composición del activo. Los préstamos registraron un crecimiento real del 54,2 % en 2024 y del 37,9 % en 2025, constituyéndose en el principal impulsor de la expansión de la actividad de intermediación financiera.
+
+En contraste, Otros activos disminuyó un 58,3 % en 2024 y un 12,6 % adicional en 2025. Los títulos públicos aumentaron un 27,2 % durante 2024, pero se redujeron un 6,36 % en 2025. Por su parte, las disponibilidades presentaron incrementos moderados del 2,72 % y del 8,62 %, respectivamente, mientras que los títulos privados crecieron un 14,5 % en 2024 y un 9,98 % en 2025.
+
+Consideradas en valor absoluto, las previsiones por préstamos disminuyeron un 24,4 % en 2024 y aumentaron un 174 % en 2025. Este último incremento fue considerablemente superior al crecimiento de los préstamos y explica la recuperación de su incidencia sobre el activo durante 2025.
+
+## Préstamos y cobertura de previsiones
+
+```{r}
+#| label: grafico-cobertura-previsiones
+#| echo: false
+#| fig-width: 8
+#| fig-height: 5
+#| warning: false
+#| message: false
+
+ggplot(
+  cobertura_grafico,
+  aes(x = fecha, y = cobertura_pct)
+) +
+  geom_col(fill = "steelblue") +
+  geom_text(
+    aes(label = paste0(
+      format(round(cobertura_pct, 2), decimal.mark = ","),
+      " %"
+    )),
+    vjust = -0.5
+  ) +
+  scale_y_continuous(
+    labels = scales::label_number(
+      suffix = " %",
+      decimal.mark = ","
+    ),
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Cobertura de previsiones sobre préstamos",
+    subtitle = "Previsiones en valor absoluto como porcentaje de los préstamos",
+    x = NULL,
+    y = "Cobertura",
+    caption = "Fuente: elaboración propia sobre datos del BCRA e INDEC"
+  ) +
+  theme_minimal()
+```
+
+La cobertura de previsiones sobre préstamos mostró una reducción significativa durante 2024, al pasar del 5,24 % en diciembre de 2023 al 2,57 %. Esta disminución se produjo en un contexto de fuerte crecimiento real de los préstamos y de reducción del importe de las previsiones.
+
+En diciembre de 2025, la cobertura se recuperó hasta el 5,11 %, ubicándose nuevamente en un nivel cercano al observado en 2023. Esta recuperación se explica porque las previsiones aumentaron, en valor absoluto, a un ritmo considerablemente superior al crecimiento de los préstamos.
+
+Este indicador permite analizar la relación entre las previsiones constituidas y el saldo de préstamos, pero no resulta suficiente por sí solo para evaluar la calidad de la cartera crediticia, ya que para ello también sería necesario considerar información sobre irregularidad y morosidad.
+
+# Análisis del pasivo
+
+## Composición del pasivo
+
+```{r}
+#| label: grafico-composicion-pasivo
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5.5
+#| warning: false
+#| message: false
+
+ggplot(
+  composicion_pasivo,
+  aes(x = partida, y = participacion_pct, fill = fecha)
+) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_number(
+      suffix = " %",
+      decimal.mark = ","
+    )
+  ) +
+  scale_fill_discrete(
+    labels = c(
+      dic_2023 = "Dic-2023",
+      dic_2024 = "Dic-2024",
+      dic_2025 = "Dic-2025"
+    )
+  ) +
+  labs(
+    title = "Composición del pasivo",
+    subtitle = "Participación de cada partida sobre el pasivo total",
+    x = NULL,
+    y = "Participación porcentual",
+    fill = "Período",
+    caption = "Fuente: elaboración propia sobre datos del BCRA e INDEC"
+  ) +
+  theme_minimal()
+```
+
+La estructura del pasivo se mantuvo fuertemente concentrada en los depósitos, que representaron el 83,6 % del total en diciembre de 2023, aumentaron al 86,4 % en 2024 y volvieron al 83,6 % en 2025. Esto confirma que los depósitos constituyeron la principal fuente de financiamiento del sistema financiero durante todo el período analizado.
+
+Las otras obligaciones por intermediación financiera incrementaron progresivamente su participación, desde el 7,87 % en 2023 al 8,72 % en 2024 y al 11,5 % en 2025. Este comportamiento indica una mayor incidencia de fuentes de financiamiento distintas de los depósitos durante el último período.
+
+Por su parte, otros pasivos redujeron su participación del 7,46 % en 2023 al 4,30 % en 2024, manteniéndose en un nivel similar en 2025. Las obligaciones subordinadas conservaron una incidencia reducida y descendente, al pasar del 1,02 % al 0,62 % y posteriormente al 0,58 % del pasivo total.
+
+## Evolución real de sus componentes
+
+```{r}
+#| label: grafico-evolucion-real-pasivo
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5.5
+#| warning: false
+#| message: false
+
+ggplot(
+  evolucion_pasivo %>%
+    filter(
+  !is.na(variacion_real_pct),
+  !partida %in% c("Pasivo", "Patrimonio neto")
+),
+    aes(x = partida, y = variacion_real_pct, fill = fecha)
+) +
+  geom_col(position = "dodge") +
+  geom_hline(yintercept = 0, color = "black") +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_number(
+      suffix = " %",
+      decimal.mark = ","
+    )
+  ) +
+  scale_fill_discrete(
+    labels = c(
+      dic_2024 = "2024 vs 2023",
+      dic_2025 = "2025 vs 2024"
+    )
+  ) +
+  labs(
+    title = "Evolución real de los componentes del pasivo",
+    subtitle = "Variaciones interanuales en moneda de diciembre de 2025",
+    x = NULL,
+    y = "Variación real",
+    fill = "Período",
+    caption = "Fuente: elaboración propia sobre datos del BCRA e INDEC"
+  ) +
+  theme_minimal()
+```
+
+La evolución real de los componentes del pasivo fue heterogénea. Los depósitos se mantuvieron prácticamente estables durante 2024, con una variación real cercana al 0 %, y aumentaron un 10,0 % en 2025. Aunque este crecimiento fue significativo, resultó inferior al incremento del pasivo total durante ese último año.
+
+Las otras obligaciones por intermediación financiera crecieron un 7,29 % en 2024 y aceleraron fuertemente su expansión durante 2025, con un aumento real del 49,9 %. Este comportamiento explica el incremento de su participación dentro de la estructura del pasivo.
+
+En sentido contrario, otros pasivos disminuyeron un 44,2 % en términos reales durante 2024 y luego se recuperaron un 13,5 % en 2025. Las obligaciones subordinadas también registraron una fuerte reducción en 2024, del 41,1 %, seguida de un crecimiento moderado del 6,57 % en 2025.
+
+# Patrimonio neto y estructura de financiamiento
+
+```{r}
+#| label: grafico-estructura-financiamiento
+#| echo: false
+#| fig-width: 8
+#| fig-height: 5.5
+#| warning: false
+#| message: false
+
+estructura_grafico <- bind_rows(
+  estructura_financiamiento %>%
+    transmute(
+      fecha,
+      fuente = "Pasivo",
+      participacion = pasivo_sobre_activo_pct
+    ),
+  estructura_financiamiento %>%
+    transmute(
+      fecha,
+      fuente = "Patrimonio neto",
+      participacion = patrimonio_sobre_activo_pct
+    )
+)
+
+ggplot(
+  estructura_grafico,
+  aes(x = fecha, y = participacion, fill = fuente)
+) +
+  geom_col() +
+  geom_text(
+    aes(label = paste0(
+      format(round(participacion, 1), decimal.mark = ","),
+      " %"
+    )),
+    position = position_stack(vjust = 0.5),
+    color = "white"
+  ) +
+  scale_x_discrete(
+    labels = c(
+      dic_2023 = "Dic-2023",
+      dic_2024 = "Dic-2024",
+      dic_2025 = "Dic-2025"
+    )
+  ) +
+  scale_y_continuous(
+    labels = scales::label_number(
+      suffix = " %",
+      decimal.mark = ","
+    )
+  ) +
+  labs(
+    title = "Estructura de financiamiento",
+    subtitle = "Participación del pasivo y del patrimonio neto sobre el activo",
+    x = NULL,
+    y = "Participación sobre el activo",
+    fill = "Fuente de financiamiento",
+    caption = "Fuente: elaboración propia sobre datos del BCRA e INDEC"
+  ) +
+  theme_minimal()
+```
+
+La estructura de financiamiento presentó cambios moderados entre 2023 y 2025. La participación del patrimonio neto sobre el activo aumentó del 22,9 % en 2023 al 24,4 % en 2024, mientras que la proporción financiada mediante pasivos disminuyó del 77,1 % al 75,6 %. Esta mejora relativa se produjo porque el patrimonio neto creció un 5,12 % en términos reales durante 2024, mientras que el pasivo se redujo un 3,13 %.
+
+Durante 2025 la tendencia se revirtió. El patrimonio neto disminuyó un 1,42 % en términos reales y su participación sobre el activo descendió al 21,9 %. Al mismo tiempo, el pasivo aumentó un 13,60 % y pasó a financiar el 78,1 % del activo total.
+
+Como consecuencia, la relación entre pasivo y patrimonio neto pasó de 3,36 veces en 2023 a 3,10 veces en 2024 y luego aumentó hasta 3,57 veces en 2025. Esto evidencia un mayor grado de apalancamiento del sistema financiero al cierre del último período analizado.
+
+# Conclusiones
+
+El análisis realizado muestra que la estructura patrimonial del sistema financiero argentino experimentó cambios relevantes entre diciembre de 2023 y diciembre de 2025. Medidos en moneda homogénea de diciembre de 2025, el activo y el pasivo disminuyeron durante 2024 y recuperaron su crecimiento en 2025, mientras que el patrimonio neto presentó una evolución diferente: aumentó en 2024 y se redujo levemente en 2025.
+
+La principal transformación del activo fue el crecimiento de los préstamos, cuya participación aumentó del 23,3 % al 45,6 % del activo total. Este comportamiento estuvo acompañado por una fuerte reducción de otros activos y por una recomposición de los títulos públicos. La expansión real de los préstamos evidencia una mayor orientación del sistema financiero hacia la actividad de intermediación crediticia.
+
+La cobertura de previsiones sobre préstamos disminuyó significativamente en 2024 y se recuperó durante 2025 hasta un nivel cercano al observado en 2023. Sin embargo, este indicador debe interpretarse con cautela, ya que la evaluación integral de la calidad de la cartera requiere incorporar información adicional sobre irregularidad y morosidad.
+
+La estructura del pasivo continuó concentrada en los depósitos, aunque durante 2025 aumentó la participación de las otras obligaciones por intermediación financiera. Al mismo tiempo, el crecimiento del pasivo superó al del patrimonio neto, lo que elevó el grado de apalancamiento y redujo la participación del patrimonio neto sobre el activo al 21,9 %.
+
+En síntesis, durante 2025 se observó una recuperación de la actividad de intermediación financiera, impulsada principalmente por la expansión real de los préstamos. No obstante, este crecimiento estuvo financiado en mayor medida mediante pasivos y acompañado por un aumento significativo de las previsiones, aspectos que resultan relevantes para el seguimiento futuro de la estructura patrimonial del sistema.
